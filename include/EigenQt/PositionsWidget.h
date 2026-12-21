@@ -15,11 +15,11 @@
 #include <Eigen/Geometry>
 #include <QGridLayout>
 
-#include <eigenqt/ForwardDeclarations.h>
+#include <EigenQt/ForwardDeclarations.h>
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 class QTableWidget;
 #include <utility>

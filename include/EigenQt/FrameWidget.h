@@ -11,9 +11,9 @@
 #ifndef EIGENQT_QTWIDGETFRAME_H
 #define EIGENQT_QTWIDGETFRAME_H
 
-#include <eigenqt/ForwardDeclarations.h>
-#include <eigenqt/RotationWidget.h>
-#include <eigenqt/VectorWidget.h>
+#include <EigenQt/ForwardDeclarations.h>
+#include <EigenQt/RotationWidget.h>
+#include <EigenQt/VectorWidget.h>
 
 #include <Eigen/Geometry>
 
@@ -21,7 +21,7 @@
 
 class QVBoxLayout;
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
 #include <utility>
 

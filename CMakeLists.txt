@@ -43,7 +43,7 @@ function(eigenqt_library component)
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
   string(TOUPPER ${component} upper)
   generate_export_header(eigenqt${component}
-    EXPORT_FILE_NAME include/eigenqt/${lower}_export.h
+    EXPORT_FILE_NAME include/EigenQt/${lower}_export.h
     EXPORT_MACRO_NAME EIGENQT_${upper}_EXPORT
     STATIC_DEFINE EIGENQT_${upper}_STATIC_DEFINE)
   if(NOT BUILD_SHARED_LIBS)
@@ -54,13 +54,13 @@ function(eigenqt_library component)
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-  install(FILES ${PROJECT_BINARY_DIR}/include/eigenqt/${lower}_export.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/eigenqt)
+  install(FILES ${PROJECT_BINARY_DIR}/include/EigenQt/${lower}_export.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/EigenQt)
   install(EXPORT EigenQt${component}Targets NAMESPACE EigenQt::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/EigenQt)
 endfunction()
 
 eigenqt_library(Widgets src/NumericTableWidget.cpp src/VectorWidget.cpp src/MatrixWidget.cpp
-  include/eigenqt/NumericTableWidget.h include/eigenqt/VectorWidget.h include/eigenqt/MatrixWidget.h)
+  include/EigenQt/NumericTableWidget.h include/EigenQt/VectorWidget.h include/EigenQt/MatrixWidget.h)
 
 find_package(OpenGL REQUIRED)
 if(EIGENQT_QT_VERSION STREQUAL "6")
@@ -71,14 +71,14 @@ else()
   set(eigenqt_gl_target Qt5::OpenGL)
 endif()
 eigenqt_library(Plot src/Plot2D.cpp src/Plot2DOpenGL.cpp src/Plot2DWidget.cpp
-  include/eigenqt/Plot2DWidget.h)
+  include/EigenQt/Plot2DWidget.h)
 target_link_libraries(eigenqtPlot PUBLIC eigenqtWidgets Eigen3::Eigen ${eigenqt_gl_target} OpenGL::GL)
 
 eigenqt_library(Geometry src/RotationWidget.cpp src/FrameWidget.cpp src/Vector3DWidget.cpp
   src/PositionsWidget.cpp src/WrenchWidget.cpp src/WrenchPlotWidget.cpp src/Wrench3DWidget.cpp
-  include/eigenqt/RotationWidget.h include/eigenqt/FrameWidget.h include/eigenqt/Vector3DWidget.h
-  include/eigenqt/PositionsWidget.h include/eigenqt/WrenchWidget.h
-  include/eigenqt/WrenchPlotWidget.h include/eigenqt/Wrench3DWidget.h)
+  include/EigenQt/RotationWidget.h include/EigenQt/FrameWidget.h include/EigenQt/Vector3DWidget.h
+  include/EigenQt/PositionsWidget.h include/EigenQt/WrenchWidget.h
+  include/EigenQt/WrenchPlotWidget.h include/EigenQt/Wrench3DWidget.h)
 target_link_libraries(eigenqtGeometry PUBLIC eigenqtPlot)
 
 configure_package_config_file(cmake/EigenQtConfig.cmake.in

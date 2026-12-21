@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 EigenQt contributors
-#include <eigenqt/NumericTableWidget.h>
+#include <EigenQt/NumericTableWidget.h>
 #include <QAbstractSpinBox>
 #include <QCheckBox>
 #include <QDoubleSpinBox>

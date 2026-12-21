@@ -11,15 +11,15 @@
 #ifndef EIGENQT_QTWIDGETROTATION_H
 #define EIGENQT_QTWIDGETROTATION_H
 
-#include <eigenqt/ForwardDeclarations.h>
+#include <EigenQt/ForwardDeclarations.h>
 
 #include <Eigen/Geometry>
 
 class QVBoxLayout;
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 #include <stdexcept>
 #include <utility>

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2012-2026 Johns Hopkins University
 #pragma once
-#include <eigenqt/NumericTableWidget.h>
-#include <eigenqt/Matrix.h>
-#include <eigenqt/ForwardDeclarations.h>
+#include <EigenQt/NumericTableWidget.h>
+#include <EigenQt/Matrix.h>
+#include <EigenQt/ForwardDeclarations.h>
 
 namespace EigenQt {
 class EIGENQT_WIDGETS_EXPORT MatrixView : public NumericTableWidget

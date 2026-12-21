@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2011-2026 Johns Hopkins University
 #pragma once
-#include <eigenqt/NumericTableWidget.h>
-#include <eigenqt/ForwardDeclarations.h>
+#include <EigenQt/NumericTableWidget.h>
+#include <EigenQt/ForwardDeclarations.h>
 
 namespace EigenQt {
 class EIGENQT_WIDGETS_EXPORT VectorView : public NumericTableWidget

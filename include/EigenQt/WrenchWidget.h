@@ -12,15 +12,15 @@
 #define EIGENQT_FORCETORQUEQTWIDGET_H
 
 #include <Eigen/Dense>
-#include <eigenqt/ForwardDeclarations.h>
-#include <eigenqt/WrenchPlotWidget.h>
-#include <eigenqt/Wrench3DWidget.h>
+#include <EigenQt/ForwardDeclarations.h>
+#include <EigenQt/WrenchPlotWidget.h>
+#include <EigenQt/Wrench3DWidget.h>
 
 #include <QWidget>
 
 class QVBoxLayout;
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
 #include <utility>
 

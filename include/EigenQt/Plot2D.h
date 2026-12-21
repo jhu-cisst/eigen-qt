@@ -19,7 +19,7 @@
 #include <memory>
 #include <string>
 
-#include <eigenqt/plot_export.h>
+#include <EigenQt/plot_export.h>
 
 #include <utility>
 

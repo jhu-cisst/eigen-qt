@@ -1,3 +1,3 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include <eigenqt/NumericTableWidget.h>
+#include <EigenQt/NumericTableWidget.h>

@@ -8,9 +8,9 @@
 
 */
 
-#include <eigenqt/FrameWidget.h>
+#include <EigenQt/FrameWidget.h>
 #include <QVBoxLayout>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2011-2026 Johns Hopkins University
-#include <eigenqt/VectorWidget.h>
+#include <EigenQt/VectorWidget.h>
 #include <QHeaderView>
 namespace EigenQt {
 VectorView::VectorView(QWidget *parent) : VectorView(false, Text, parent) {}

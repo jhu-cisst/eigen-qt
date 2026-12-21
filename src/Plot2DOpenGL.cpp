@@ -21,8 +21,8 @@
 #include <GL/gl.h>
 #endif
 
-#include <eigenqt/Plot2DOpenGL.h>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/Plot2DOpenGL.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 

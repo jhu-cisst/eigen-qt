@@ -8,15 +8,15 @@
 
 */
 
-#include <eigenqt/Vector3DWidget.h>
+#include <EigenQt/Vector3DWidget.h>
 #include <QKeyEvent>
 #include <QPainter>
 #include <QtGlobal>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 namespace EigenQt {
 

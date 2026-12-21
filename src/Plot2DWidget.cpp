@@ -8,17 +8,17 @@
 
 */
 
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/Plot2DWidget.h>
 
 #include <QMouseEvent>
 #include <QMenu>
 #include <QPainter>
 #include <QColor>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 namespace EigenQt {
 

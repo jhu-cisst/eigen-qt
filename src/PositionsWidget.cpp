@@ -8,17 +8,17 @@
 
 */
 
-#include <eigenqt/PositionsWidget.h>
+#include <EigenQt/PositionsWidget.h>
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QPainter>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/detail/Constants.h>
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 namespace EigenQt {
 

@@ -11,14 +11,14 @@
 #ifndef EIGENQT_FORCETORQUE3DQTWIDGET_H
 #define EIGENQT_FORCETORQUE3DQTWIDGET_H
 
-#include <eigenqt/ForwardDeclarations.h>
-#include <eigenqt/Vector3DWidget.h>
+#include <EigenQt/ForwardDeclarations.h>
+#include <EigenQt/Vector3DWidget.h>
 #include <Eigen/Dense>
 #include <QWidget>
 
 class QLabel;
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
 #include <utility>
 

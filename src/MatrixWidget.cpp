@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2012-2026 Johns Hopkins University
-#include <eigenqt/MatrixWidget.h>
+#include <EigenQt/MatrixWidget.h>
 namespace EigenQt {
 MatrixView::MatrixView(QWidget *parent) : MatrixView(false, Text, parent) {}
 MatrixView::MatrixView(bool editable, DisplayMode mode, QWidget *parent)

@@ -12,9 +12,9 @@
 #ifndef EIGENQT_PLOT2DOPENGL_H
 #define EIGENQT_PLOT2DOPENGL_H
 
-#include <eigenqt/Plot2D.h>
+#include <EigenQt/Plot2D.h>
 
-#include <eigenqt/plot_export.h>
+#include <EigenQt/plot_export.h>
 
 namespace EigenQt {
 

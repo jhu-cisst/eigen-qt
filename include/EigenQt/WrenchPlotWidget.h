@@ -11,8 +11,8 @@
 #ifndef EIGENQT_FORCETORQUE2DQTWIDGET_H
 #define EIGENQT_FORCETORQUE2DQTWIDGET_H
 
-#include <eigenqt/ForwardDeclarations.h>
-#include <eigenqt/Plot2D.h>
+#include <EigenQt/ForwardDeclarations.h>
+#include <EigenQt/Plot2D.h>
 #include <Eigen/Dense>
 
 #include <QWidget>
@@ -20,7 +20,7 @@
 class QLabel;
 class QCheckBox;
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
 #include <utility>
 

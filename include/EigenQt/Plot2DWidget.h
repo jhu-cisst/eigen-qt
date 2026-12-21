@@ -11,12 +11,12 @@
 #ifndef EIGENQT_PLOT2DOPENGLQTWIDGET_H
 #define EIGENQT_PLOT2DOPENGLQTWIDGET_H
 
-#include <eigenqt/ForwardDeclarations.h>
-#include <eigenqt/Plot2DOpenGL.h>
+#include <EigenQt/ForwardDeclarations.h>
+#include <EigenQt/Plot2DOpenGL.h>
 
-#include <eigenqt/plot_export.h>
+#include <EigenQt/plot_export.h>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 #include <utility>
 #include <optional>

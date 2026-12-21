@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 #include <EigenQt/PositionsWidget>
 #include <EigenQt/RotationView>
-#include <eigenqt/RotationWidget.h>
-#include <eigenqt/FrameWidget.h>
-#include <eigenqt/MatrixWidget.h>
-#include <eigenqt/VectorWidget.h>
-#include <eigenqt/WrenchWidget.h>
-#include <eigenqt/PositionsWidget.h>
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/RotationWidget.h>
+#include <EigenQt/FrameWidget.h>
+#include <EigenQt/MatrixWidget.h>
+#include <EigenQt/VectorWidget.h>
+#include <EigenQt/WrenchWidget.h>
+#include <EigenQt/PositionsWidget.h>
+#include <EigenQt/Plot2DWidget.h>
 #include <unsupported/Eigen/EulerAngles>
 #include <QComboBox>
 #include <QMouseEvent>

@@ -131,7 +131,7 @@ storage, provide dimensions and an accessor:
 Strides are measured in elements. The caller owns the underlying storage. The
 example writes columns at offsets 0, 4, and 8, with rows one element apart.
 ``EigenQt::Matrix<T>`` supplies a small owning matrix when no matrix library is used.
-The matrix helpers are declared by ``<EigenQt/Matrix>`` (or ``<eigenqt/Matrix.h>``)
+The matrix helpers are declared by ``<EigenQt/Matrix>`` (or ``<EigenQt/Matrix.h>``)
 and also included by the matrix widget headers.
 
 For output through a custom setter, use

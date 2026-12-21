@@ -1,3 +1,3 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/Plot2DWidget.h>

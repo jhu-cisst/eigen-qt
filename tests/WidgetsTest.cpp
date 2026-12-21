@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <EigenQt/Matrix>
-#include <eigenqt/VectorWidget.h>
-#include <eigenqt/MatrixWidget.h>
+#include <EigenQt/VectorWidget.h>
+#include <EigenQt/MatrixWidget.h>
 #include <QtTest>
 #include <QCheckBox>
 #include <QDoubleSpinBox>

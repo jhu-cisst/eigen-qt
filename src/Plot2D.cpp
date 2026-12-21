@@ -8,10 +8,10 @@
 
 */
 
-#include <eigenqt/Plot2D.h>
+#include <EigenQt/Plot2D.h>
 
 #include <limits>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 

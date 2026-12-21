@@ -15,8 +15,8 @@
 #include <QSpacerItem>
 #include <QComboBox>
 
-#include <eigenqt/Wrench3DWidget.h>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/Wrench3DWidget.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 

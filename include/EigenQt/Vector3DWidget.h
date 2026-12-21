@@ -11,13 +11,13 @@
 #ifndef EIGENQT_VECTOR3DQTWIDGET_H
 #define EIGENQT_VECTOR3DQTWIDGET_H
 
-#include <eigenqt/ForwardDeclarations.h>
+#include <EigenQt/ForwardDeclarations.h>
 
 #include <Eigen/Dense>
 
-#include <eigenqt/geometry_export.h>
+#include <EigenQt/geometry_export.h>
 
-#include <eigenqt/OpenGLBaseWidget.h>
+#include <EigenQt/OpenGLBaseWidget.h>
 
 #include <utility>
 

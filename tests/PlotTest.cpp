@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-#include <eigenqt/Plot2D.h>
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/Plot2D.h>
+#include <EigenQt/Plot2DWidget.h>
 #include <QtTest>
 #include <array>
 

@@ -17,9 +17,9 @@
 #include <QCheckBox>
 #include <QSignalBlocker>
 
-#include <eigenqt/WrenchPlotWidget.h>
-#include <eigenqt/Plot2DWidget.h>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/WrenchPlotWidget.h>
+#include <EigenQt/Plot2DWidget.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 

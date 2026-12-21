@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
-#include <eigenqt/VectorWidget.h>
-#include <eigenqt/MatrixWidget.h>
+#include <EigenQt/VectorWidget.h>
+#include <EigenQt/MatrixWidget.h>
 #include <QApplication>
 #include <QTabWidget>
 #include <QVBoxLayout>
 #include <array>
-#include <eigenqt/FrameWidget.h>
-#include <eigenqt/WrenchWidget.h>
-#include <eigenqt/PositionsWidget.h>
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/FrameWidget.h>
+#include <EigenQt/WrenchWidget.h>
+#include <EigenQt/PositionsWidget.h>
+#include <EigenQt/Plot2DWidget.h>
 
 int main(int argc, char **argv)
 {

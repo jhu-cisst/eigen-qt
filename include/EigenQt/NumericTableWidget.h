@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2026 EigenQt contributors
 #pragma once
 
-#include <eigenqt/detail/Number.h>
-#include <eigenqt/widgets_export.h>
+#include <EigenQt/detail/Number.h>
+#include <EigenQt/widgets_export.h>
 #include <QTableWidget>
 #include <optional>
 #include <stdexcept>

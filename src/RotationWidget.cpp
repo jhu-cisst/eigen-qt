@@ -26,12 +26,12 @@
 #include <QAction>
 #include <QMouseEvent>
 
-#include <eigenqt/RotationWidget.h>
+#include <EigenQt/RotationWidget.h>
 
 // all these widgets should be replaced to use static vectors/matrices
-#include <eigenqt/VectorWidget.h>
-#include <eigenqt/MatrixWidget.h>
-#include <eigenqt/detail/Constants.h>
+#include <EigenQt/VectorWidget.h>
+#include <EigenQt/MatrixWidget.h>
+#include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
 
