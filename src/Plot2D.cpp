@@ -304,12 +304,33 @@ void Plot2D::Scale::continuousUpdate()
             this->autoFitX();
         }
     } else {
-        if (this->ContinuousFitY) {
-            this->autoFitY();
-        } else if (this->ContinuousExpandY) {
-            this->autoExpandY();
+        if (this->ContinuousFitY || this->ContinuousExpandY) {
+            this->autoFitVisibleY();
         }
     }
+}
+
+void Plot2D::Scale::autoFitVisibleY(double padding)
+{
+    double min = std::numeric_limits<double>::max();
+    double max = std::numeric_limits<double>::lowest();
+    bool found = false;
+    for (const auto &signal : Signals) {
+        double signal_min, signal_max;
+        if (signal.second->isVisible()
+            && signal.second->computeDataRangeYInX(ViewingRangeX.x(), ViewingRangeX.y(), signal_min, signal_max)) {
+            min = std::min(min, signal_min);
+            max = std::max(max, signal_max);
+            found = true;
+        }
+    }
+    if (!found) {
+        // nothing in view, fall back to all the data
+        this->computeDataRangeY(min, max);
+    }
+    this->ExpandYMin = min;
+    this->ExpandYMax = max;
+    this->fitY(min, max, padding);
 }
 
 Plot2D::Signal::Signal(const std::string &name, size_t numberOfPoints)
@@ -435,6 +456,25 @@ void Plot2D::Signal::computeDataRangeY(double &min, double &max) const
     computeDataRangeXY(low, high);
     min = low.y();
     max = high.y();
+}
+
+bool Plot2D::Signal::computeDataRangeYInX(double xMin, double xMax, double &min, double &max) const
+{
+    min = std::numeric_limits<double>::max();
+    max = std::numeric_limits<double>::lowest();
+    if (Empty) {
+        return false;
+    }
+    bool found = false;
+    for (size_t i = 0; i < pointCount(); ++i) {
+        const auto &point = data[(IndexFirst + i) % data.size()];
+        if (point[0] >= xMin && point[0] <= xMax) {
+            min = std::min(min, point[1]);
+            max = std::max(max, point[1]);
+            found = true;
+        }
+    }
+    return found;
 }
 
 size_t Plot2D::Signal::capacity() const

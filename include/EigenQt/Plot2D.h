@@ -86,6 +86,10 @@ public:
         void computeDataRangeXY(Eigen::Vector2d &min, Eigen::Vector2d &max) const;
         //@}
 
+        /*! Y range of the points whose X is within [xMin, xMax].
+            Returns false if there is none. */
+        bool computeDataRangeYInX(double xMin, double xMax, double &min, double &max) const;
+
         /*! Get size of circular buffer. */
         size_t capacity() const;
 
@@ -216,6 +220,9 @@ public:
         bool computeDataRangeY(double &min, double &max);
         bool computeDataRangeXY(Eigen::Vector2d &min, Eigen::Vector2d &max);
         //@}
+
+        /*! Fit Y to the points within the current X viewing range, restarting the expand range. */
+        void autoFitVisibleY(double padding = 0.1);
 
         /*! Data recentering, these methods re-align the data once
           only, based on all signals.  Padding is used to make sure

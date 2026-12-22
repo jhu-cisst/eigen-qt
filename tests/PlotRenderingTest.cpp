@@ -159,6 +159,25 @@ private slots:
         QCOMPARE(signal->pointAt(50).x(), 40.1);
     }
 
+    void liveWindowFitsVisibleY()
+    {
+        EigenQt::Plot2DWidget plot;
+        plot.resize(400, 240);
+        QVERIFY(plot.setHistoryDuration(20, 10));
+        QVERIFY(plot.setLiveWindowDuration(5));
+        auto *scale = plot.addScale("scale");
+        auto *signal = scale->addSignal("signal");
+        // Large values only in the part of the history that has scrolled out of view.
+        for (int i = 0; i <= 200; ++i) {
+            signal->appendPoint(Eigen::Vector2d(i * 0.1, i < 100 ? 1000.0 : 1.0 + (i % 2)));
+        }
+        plot.show();
+        if (!QTest::qWaitForWindowExposed(&plot) || plot.grabFramebuffer().isNull()) {
+            QSKIP("An OpenGL-capable display is required");
+        }
+        QVERIFY(scale->viewingRangeY().y() < 10.0);
+    }
+
     void largeCoordinates_data()
     {
         QTest::addColumn<bool>("automatic");
