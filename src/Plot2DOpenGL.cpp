@@ -79,11 +79,19 @@ void Plot2DOpenGL::render(const Plot2D::VerticalLine *line)
     if (!line->Visible) {
         return;
     }
+    double originX = 0.0;
+    for (const auto &scale : Scales) {
+        const auto found = scale.second->VerticalLines.find(line->Name);
+        if (found != scale.second->VerticalLines.end() && found->second.get() == line) {
+            originX = scale.second->ViewingRangeX.x();
+            break;
+        }
+    }
     glColor3d(line->Color.x(), line->Color.y(), line->Color.z());
     glLineWidth(static_cast<GLfloat>(line->LineWidth));
     glBegin(GL_LINE_STRIP);
-    glVertex2d(line->X, this->Viewport.y());
-    glVertex2d(line->X, 0);
+    glVertex2d(line->X - originX, this->Viewport.y());
+    glVertex2d(line->X - originX, 0);
     glEnd();
 }
 
@@ -95,39 +103,34 @@ void Plot2DOpenGL::render(const Plot2D::Signal *signal)
 
     glColor3d(signal->Color.x(), signal->Color.y(), signal->Color.z());
     glLineWidth(static_cast<GLfloat>(signal->LineWidth));
-    const double *data = signal->data.front().data();
-    size_t size = signal->data.size();
-
-    if (signal->IndexFirst > signal->IndexLast) {
-        // circular buffer is full/split in two
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glVertexPointer(2, GL_DOUBLE, 0, data);
-        // draw first part
-        glDrawArrays(GL_LINE_STRIP, static_cast<GLint>(signal->IndexFirst),
-                     static_cast<GLsizei>(size - signal->IndexFirst));
-        // draw second part
-        glDrawArrays(GL_LINE_STRIP, 0, static_cast<GLsizei>(signal->IndexLast + 1));
-        glDisableClientState(GL_VERTEX_ARRAY);
-        // draw between end of buffer and beginning
-        glBegin(GL_LINE_STRIP);
-        glVertex2d(signal->data[size - 1][0], signal->data[size - 1][1]);
-        glVertex2d(signal->data[0][0], signal->data[0][1]);
-        glEnd();
-    } else {
-        // simpler case, all points contiguous
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glVertexPointer(2, GL_DOUBLE, 0, data);
-        glDrawArrays(GL_LINE_STRIP, static_cast<GLint>(signal->IndexFirst),
-                     static_cast<GLsizei>(signal->IndexLast + 1 - signal->IndexFirst));
-        glDisableClientState(GL_VERTEX_ARRAY);
+    const auto *scale = signal->Parent;
+    const Eigen::Vector2d origin = scale
+        ? Eigen::Vector2d(scale->ViewingRangeX.x(), scale->ViewingRangeY.x())
+        : Eigen::Vector2d::Zero().eval();
+    const size_t count = signal->pointCount();
+    // Reuse storage between draws without changing the public class layout.
+    thread_local std::vector<std::array<double, 2>> vertices;
+    vertices.resize(count);
+    for (size_t i = 0; i < count; ++i) {
+        const auto &point = signal->data[(signal->IndexFirst + i) % signal->data.size()];
+        vertices[i] = {point[0] - origin.x(), point[1] - origin.y()};
     }
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glVertexPointer(2, GL_DOUBLE, 0, vertices.front().data());
+    glDrawArrays(GL_LINE_STRIP, 0, static_cast<GLsizei>(count));
+    glDisableClientState(GL_VERTEX_ARRAY);
 }
 
 void Plot2DOpenGL::render(const Plot2D::Scale *scale)
 {
+    // Fixed-function implementations can transform even GL_DOUBLE vertices
+    // using floats. Subtract the scale origin on the CPU before submission so
+    // large timestamps and offsets do not quantize the plotted coordinates.
+    const Eigen::Vector2d origin(scale->ViewingRangeX.x(), scale->ViewingRangeY.x());
+    const Eigen::Vector2d offset = scale->Translation + origin.cwiseProduct(scale->ScaleValue);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
-    glTranslated(scale->Translation.x(), scale->Translation.y(), 0.0);
+    glTranslated(offset.x(), offset.y(), 0.0);
     glScaled(scale->ScaleValue.x(), scale->ScaleValue.y(), 1.0);
 
     // signals
@@ -143,7 +146,7 @@ void Plot2DOpenGL::render(const Plot2D::Scale *scale)
     {
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
-        glTranslated(scale->Translation.x(), 0.0, 0.0);
+        glTranslated(offset.x(), 0.0, 0.0);
         glScaled(scale->ScaleValue.x(), 1.0, 1.0);
         const Plot2D::Scale::VerticalLinesType::const_iterator end = scale->VerticalLines.end();
         Plot2D::Scale::VerticalLinesType::const_iterator iter = scale->VerticalLines.begin();
