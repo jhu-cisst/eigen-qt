@@ -35,6 +35,11 @@ const std::string &Plot2D::Scale::name() const
     return this->Name;
 }
 
+Eigen::Vector2d Plot2D::Scale::viewportToData(const Eigen::Vector2d &point) const
+{
+    return (point - Translation).cwiseQuotient(ScaleValue);
+}
+
 void Plot2D::Scale::autoFitX(double padding)
 {
     double min, max;

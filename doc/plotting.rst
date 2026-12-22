@@ -55,6 +55,19 @@ capacity. ``pointAt(index)`` and ``setPointAt(index, point)`` use chronological
 indices, starting with the oldest sample. Out-of-range access throws
 ``std::runtime_error``.
 
+For time-series signals with timestamps in seconds, call
+``setHistoryDuration(seconds, samplesPerSecond)`` to set capacity from an
+expected sample rate. This is an approximate duration when the rate varies;
+existing recent samples are preserved. The method returns false for invalid
+arguments or a capacity over one million points per signal. It also enables the
+history-duration control in the context menu. Call
+``setLiveWindowDuration(seconds)`` to show a shorter moving time window while
+retaining more history; zero fits all retained data instead.
+
+The live window uses a common X range across scales, so their timestamps must
+share a clock and units. Navigation is limited to retained visible signals;
+when old samples are overwritten, the view is moved to the available range.
+
 Fitting, visibility and reference lines
 ---------------------------------------
 
@@ -88,9 +101,25 @@ recreating its name selects the new scale. Pass ``nullptr`` to disable labels.
 Keyboard and mouse
 ------------------
 
-* **Space** freezes or restarts collection.
+* **Space** holds the view; press again to return to live.
 * **R** resets continuous Y expansion.
-* **Right click** opens fitting and freeze controls.
+* **Left or middle drag** moves the view horizontally through history and
+  vertically through values.
+* **Mouse wheel** zooms both axes around the pointer.
+* **Middle drag** or **Shift-left drag** pans horizontally through history.
+* **Mouse wheel** zooms around the pointer.
+* **Right click** opens fitting, **Freeze view**, history, **Return to live**, and
+  **Reset view** controls.
+
+Time-series plots with history show the visible time span and LIVE/PAUSED state
+in the lower right corner.
+
+Zooming, panning, or holding the view stops following the live view but does not
+stop sample collection, so nothing is lost while paused. **Return to live**
+resumes following the newest data; a Y range chosen by zooming is kept.
+**Reset view** also restores the previous automatic Y fitting. ``setFrozen`` is
+separate and stops collection of the affected signals; unfreezing clears the
+buffers.
 
 Rendering requirements
 ----------------------

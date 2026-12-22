@@ -201,6 +201,8 @@ public:
         inline bool continuousExpandY() const { return ContinuousExpandY; }
         const Eigen::Vector2d &viewingRangeX() const { return this->ViewingRangeX; }
         const Eigen::Vector2d &viewingRangeY() const { return this->ViewingRangeY; }
+        /*! Convert logical viewport coordinates (origin at bottom left) to data coordinates. */
+        Eigen::Vector2d viewportToData(const Eigen::Vector2d &point) const;
         //@}
 
         /*! To fit the data in the viewport we need to compute the
