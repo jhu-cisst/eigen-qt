@@ -184,15 +184,61 @@ void Plot2DWidget::applyZoom(const QPointF &topLeft, const QPointF &bottomRight)
         || topLeft.y() >= bottomRight.y()) {
         return;
     }
-    beginNavigation();
+    double dataLowX = 0.0, dataHighX = 0.0;
+    const bool hasHistory = historyBounds(dataLowX, dataHighX);
+    // Zooming out stops once the data fits: keep the current window if it already does, else fit the data.
+    const auto limitZoomOut = [](double &low, double &high, double currentLow, double currentHigh,
+                                 double dataLow, double dataHigh, double maxSpan) {
+        const double currentSpan = currentHigh - currentLow;
+        if (high - low <= currentSpan || maxSpan <= 0.0) {
+            return;
+        }
+        if (currentSpan >= maxSpan * (1.0 - 1e-6)) {
+            low = currentLow;
+            high = currentHigh;
+        } else if (high - low > maxSpan) {
+            low = 0.5 * (dataLow + dataHigh) - 0.5 * maxSpan;
+            high = low + maxSpan;
+        }
+    };
+    struct PlannedView { Scale *scale; Eigen::Vector2d low, high; };
+    std::vector<PlannedView> planned;
+    bool changed = false;
     for (auto &entry : Scales) {
         auto &scale = entry.second;
+        const Eigen::Vector2d currentLow = scale->viewportToData(Eigen::Vector2d(0.0, 0.0));
+        const Eigen::Vector2d currentHigh = scale->viewportToData(Eigen::Vector2d(width(), height()));
         const Eigen::Vector2d a = scale->viewportToData(Eigen::Vector2d(topLeft.x(), height() - topLeft.y()));
         const Eigen::Vector2d b = scale->viewportToData(Eigen::Vector2d(bottomRight.x(), height() - bottomRight.y()));
-        if (a.allFinite() && b.allFinite() && b.x() > a.x() && a.y() > b.y()) {
-            scale->fitX(a.x(), b.x());
-            scale->fitY(b.y(), a.y(), 0.0);
+        if (!(a.allFinite() && b.allFinite() && currentLow.allFinite() && currentHigh.allFinite()
+              && b.x() > a.x() && a.y() > b.y())) {
+            continue;
         }
+        Eigen::Vector2d low(a.x(), b.y()), high(b.x(), a.y());
+        if (hasHistory) {
+            limitZoomOut(low.x(), high.x(), currentLow.x(), currentHigh.x(), dataLowX, dataHighX,
+                         dataHighX - dataLowX);
+        }
+        double dataLowY, dataHighY;
+        if (scale->computeDataRangeY(dataLowY, dataHighY) && std::isfinite(dataLowY)
+            && std::isfinite(dataHighY)) {
+            // The extra 10% matches the margin of the automatic Y fit.
+            limitZoomOut(low.y(), high.y(), currentLow.y(), currentHigh.y(), dataLowY, dataHighY,
+                         1.1 * (dataHighY - dataLowY));
+        }
+        changed = changed || std::abs(high.x() - low.x() - (currentHigh.x() - currentLow.x())) > 1e-12
+                  || std::abs(high.y() - low.y() - (currentHigh.y() - currentLow.y())) > 1e-12
+                  || std::abs(low.x() - currentLow.x()) > 1e-12
+                  || std::abs(low.y() - currentLow.y()) > 1e-12;
+        planned.push_back({scale.get(), low, high});
+    }
+    if (!changed) {
+        return;
+    }
+    beginNavigation();
+    for (const auto &view : planned) {
+        view.scale->fitX(view.low.x(), view.high.x());
+        view.scale->fitY(view.low.y(), view.high.y(), 0.0);
     }
     ManualY = true;
     update();

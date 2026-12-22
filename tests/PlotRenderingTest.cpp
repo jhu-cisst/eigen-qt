@@ -180,6 +180,41 @@ private slots:
         QVERIFY(scale->viewingRangeY().y() < 10.0);
     }
 
+    void zoomOutStopsWhenDataFits()
+    {
+        EigenQt::Plot2DWidget plot;
+        plot.resize(400, 240);
+        QVERIFY(plot.setHistoryDuration(20, 10));
+        QVERIFY(plot.setLiveWindowDuration(5));
+        auto *scale = plot.addScale("scale");
+        auto *signal = scale->addSignal("signal");
+        for (int i = 0; i <= 200; ++i) {
+            signal->appendPoint(Eigen::Vector2d(i * 0.1, i % 10));
+        }
+        plot.show();
+        if (!QTest::qWaitForWindowExposed(&plot) || plot.grabFramebuffer().isNull()) {
+            QSKIP("An OpenGL-capable display is required");
+        }
+        const auto zoomOut = [&plot]() {
+            QWheelEvent wheel(QPointF(200, 120), plot.mapToGlobal(QPoint(200, 120)),
+                              QPoint(), QPoint(0, -120), Qt::NoButton, Qt::NoModifier,
+                              Qt::NoScrollPhase, false);
+            QApplication::sendEvent(&plot, &wheel);
+            plot.grabFramebuffer();
+        };
+        for (int i = 0; i < 30; ++i) {
+            zoomOut();
+        }
+        QVERIFY(std::abs(scale->viewingRangeX().x()) < 1e-6);
+        QVERIFY(std::abs(scale->viewingRangeX().y() - 20.0) < 1e-6);
+        QVERIFY(scale->viewingRangeY().y() - scale->viewingRangeY().x() <= 1.1 * 9.0 + 1e-6);
+        const Eigen::Vector2d rangeX = scale->viewingRangeX();
+        const Eigen::Vector2d rangeY = scale->viewingRangeY();
+        zoomOut();
+        QCOMPARE(scale->viewingRangeX(), rangeX);
+        QCOMPARE(scale->viewingRangeY(), rangeY);
+    }
+
     void largeCoordinates_data()
     {
         QTest::addColumn<bool>("automatic");
