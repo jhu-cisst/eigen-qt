@@ -114,9 +114,8 @@ private slots:
         QCOMPARE(signal->pointCount(), size_t(2));
         QVERIFY(plot.isPaused());
         plot.setPaused(false);
-        QCOMPARE(signal->pointCount(), size_t(2));
-        signal->appendPoint(Eigen::Vector2d(3, 100));
         QCOMPARE(signal->pointCount(), size_t(3));
+        QCOMPARE(signal->pointAt(2).y(), 100.0);
         signal->setSize(signal->capacity());
         QCOMPARE(signal->pointCount(), size_t(0));
         signal->setVisible(false);

@@ -90,8 +90,9 @@ the plotted data.
    event->setColor(Eigen::Vector3d(0.5, 0.5, 0.5));
    signal->setVisible(false);
 
-Hidden signals are excluded from automatic data ranges. ``setPaused(true)`` stops
-new samples and keeps the buffered data; ``setPaused(false)`` resumes. Pausing can be applied to an
+Hidden signals are excluded from automatic data ranges. While ``setPaused(true)``
+is in effect a signal keeps displaying the points it had; new samples are still
+collected and appear on ``setPaused(false)``. Pausing can be applied to an
 individual signal, a scale, or the plot.
 
 ``setDisplayYRangeScale(scale)`` selects the scale whose Y limits appear as text.
@@ -101,24 +102,24 @@ recreating its name selects the new scale. Pass ``nullptr`` to disable labels.
 Keyboard and mouse
 ------------------
 
-* **Space** holds the view; press again to return to live.
+* **Space** pauses the view; press again to return to live.
 * **R** resets continuous Y expansion.
 * **Left or middle drag** moves the view horizontally through history and
   vertically through values.
-* **Mouse wheel** zooms both axes around the pointer.
-* **Middle drag** or **Shift-left drag** pans horizontally through history.
-* **Mouse wheel** zooms around the pointer.
+* **Mouse wheel** zooms both axes around the pointer; a live view stays live.
 * **Right click** opens fitting, **Pause view**, history, **Return to live**, and
   **Reset view** controls.
 
 Time-series plots with history show the visible time span and LIVE/PAUSED state
 in the lower right corner.
 
-Zooming, panning, or pausing the view stops following the live view and pauses
-the plot's signals, so the paused view does not scroll once the buffer is full;
-resuming leaves a gap in time. **Return to live** resumes following the newest
-data and collection; a Y range chosen by zooming is kept. **Reset view** also
-restores the previous automatic Y fitting.
+Dragging or pausing the view stops following the live view and shows a snapshot
+of the data; samples keep being collected and appear on **Return to live**.
+The mouse wheel keeps a live view live: it resizes the live window (anchored at
+the newest sample) and fixes the Y range. Zooming out stops once all data fits.
+**Return to live** resumes following the newest data; a Y range chosen by
+zooming is kept. **Reset view** also restores the previous automatic Y fitting
+and live window.
 
 Rendering requirements
 ----------------------

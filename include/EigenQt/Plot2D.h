@@ -75,6 +75,9 @@ public:
           the index is invalid, i.e. greater than the buffer size. */
         void setPointAt(size_t index, const Eigen::Vector2d &point);
 
+        /*! While paused, the signal keeps displaying the points it had
+          when paused; new points are still collected and appear when
+          resumed. */
         void setPaused(bool pause);
         bool isPaused() const;
 
@@ -133,6 +136,14 @@ public:
         // first/last (inclusive) valid entries in the circular buffer
         size_t IndexFirst;
         size_t IndexLast;
+
+        // Points collected while paused, swapped in on resume.
+        struct PendingBuffer {
+            std::vector<std::array<double, 2>> data;
+            size_t first, last;
+            bool empty;
+        };
+        std::unique_ptr<PendingBuffer> Pending;
     };
 
     /*! Storage for a given vertical line. */
@@ -313,9 +324,9 @@ public:
     void fitY(double min, double max, double padding = 0.1);
     //@}
 
-    /*! While paused, new points are ignored and existing data is
-      kept; turning it off resumes collection.  These methods work on
-      all signals at once. */
+    /*! While paused, signals keep displaying the points they had when
+      paused; new points are still collected and appear on resume.
+      These methods work on all signals at once. */
     void setPaused(bool pause);
 
     /*! Check if all signals are paused. */

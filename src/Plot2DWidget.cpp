@@ -88,6 +88,7 @@ bool Plot2DWidget::setLiveWindowDuration(double seconds)
         return false;
     }
     LiveWindowDuration = seconds;
+    ConfiguredLiveWindowDuration = seconds;
     if (FollowingLive && seconds == 0.0) {
         setContinuousFitX(true);
     }
@@ -156,20 +157,26 @@ void Plot2DWidget::clampHistoryWindow()
     }
 }
 
+void Plot2DWidget::saveFitSettings()
+{
+    // Keep the original automatic modes across repeated zooms and live returns.
+    if (!SavedFitSettings.empty()) {
+        return;
+    }
+    for (const auto &entry : Scales) {
+        const auto &scale = entry.second;
+        SavedFitSettings[entry.first] = {LiveWindowDuration > 0.0 || scale->continuousFitX(),
+                                         scale->continuousFitY(), scale->continuousExpandY()};
+    }
+}
+
 void Plot2DWidget::beginNavigation()
 {
     if (FollowingLive) {
-        // Keep the original automatic modes across repeated zooms and live returns.
-        if (SavedFitSettings.empty()) {
-            for (const auto &entry : Scales) {
-                const auto &scale = entry.second;
-                SavedFitSettings[entry.first] = {LiveWindowDuration > 0.0 || scale->continuousFitX(),
-                                                 scale->continuousFitY(), scale->continuousExpandY()};
-            }
-        }
+        saveFitSettings();
         FollowingLive = false;
     }
-    // A paused view is a snapshot; new samples would scroll it once the buffer is full.
+    // A paused view is a snapshot; samples keep being collected for when it resumes.
     setPaused(true);
     for (auto &entry : Scales) {
         entry.second->setContinuousFitX(false);
@@ -201,7 +208,9 @@ void Plot2DWidget::applyZoom(const QPointF &topLeft, const QPointF &bottomRight)
             high = low + maxSpan;
         }
     };
-    struct PlannedView { Scale *scale; Eigen::Vector2d low, high; };
+    struct PlannedView { Scale *scale; Eigen::Vector2d low, high; double currentSpanX; };
+    // Below a few samples a live window shows nothing useful.
+    const double minLiveSpan = HistorySampleRate > 0.0 ? 10.0 / HistorySampleRate : 0.0;
     std::vector<PlannedView> planned;
     bool changed = false;
     for (auto &entry : Scales) {
@@ -220,6 +229,10 @@ void Plot2DWidget::applyZoom(const QPointF &topLeft, const QPointF &bottomRight)
                          dataHighX - dataLowX);
         }
         double dataLowY, dataHighY;
+        if (FollowingLive && high.x() - low.x() < minLiveSpan) {
+            low.x() = currentLow.x();
+            high.x() = currentHigh.x();
+        }
         if (scale->computeDataRangeY(dataLowY, dataHighY) && std::isfinite(dataLowY)
             && std::isfinite(dataHighY)) {
             // The extra 10% matches the margin of the automatic Y fit.
@@ -230,15 +243,31 @@ void Plot2DWidget::applyZoom(const QPointF &topLeft, const QPointF &bottomRight)
                   || std::abs(high.y() - low.y() - (currentHigh.y() - currentLow.y())) > 1e-12
                   || std::abs(low.x() - currentLow.x()) > 1e-12
                   || std::abs(low.y() - currentLow.y()) > 1e-12;
-        planned.push_back({scale.get(), low, high});
+        planned.push_back({scale.get(), low, high, currentHigh.x() - currentLow.x()});
     }
     if (!changed) {
         return;
     }
-    beginNavigation();
-    for (const auto &view : planned) {
-        view.scale->fitX(view.low.x(), view.high.x());
-        view.scale->fitY(view.low.y(), view.high.y(), 0.0);
+    if (FollowingLive) {
+        // Zooming resizes the live window and fixes Y, but keeps following the newest data.
+        saveFitSettings();
+        for (auto &entry : Scales) {
+            entry.second->setContinuousFitY(false);
+            entry.second->setContinuousExpandY(false);
+        }
+        const double spanX = planned.front().high.x() - planned.front().low.x();
+        if (std::abs(spanX - planned.front().currentSpanX) > 1e-12) {
+            LiveWindowDuration = spanX;
+        }
+        for (const auto &view : planned) {
+            view.scale->fitY(view.low.y(), view.high.y(), 0.0);
+        }
+    } else {
+        beginNavigation();
+        for (const auto &view : planned) {
+            view.scale->fitX(view.low.x(), view.high.x());
+            view.scale->fitY(view.low.y(), view.high.y(), 0.0);
+        }
     }
     ManualY = true;
     update();
@@ -473,7 +502,7 @@ void Plot2DWidget::showContextMenu(const QPoint &pos)
 
 void Plot2DWidget::pauseSlot(bool checked)
 {
-    // Samples are not recorded while paused; resuming leaves a gap in time.
+    // Collection continues while paused, so resuming shows everything since.
     if (checked) {
         beginNavigation();
     } else {
@@ -500,6 +529,7 @@ void Plot2DWidget::restoreLive(bool keepY)
     if (!keepY) {
         SavedFitSettings.clear();
         ManualY = false;
+        LiveWindowDuration = ConfiguredLiveWindowDuration;
     }
     FollowingLive = true;
     setPaused(false);

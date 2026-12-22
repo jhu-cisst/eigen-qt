@@ -81,6 +81,7 @@ protected:
 private:
     struct FitSettings { bool x, y, expandY; };
     void beginNavigation();
+    void saveFitSettings();
     void restoreLive(bool keepY);
     void yModeChanged();
     void applyZoom(const QPointF &topLeft, const QPointF &bottomRight);
@@ -94,6 +95,7 @@ private:
     double HistoryDuration = 0.0;
     double HistorySampleRate = 0.0;
     double LiveWindowDuration = 0.0;
+    double ConfiguredLiveWindowDuration = 0.0;
     bool Panning = false;
     QPoint DragCurrent;
 };

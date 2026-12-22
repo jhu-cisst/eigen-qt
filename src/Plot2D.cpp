@@ -17,6 +17,46 @@
 
 namespace EigenQt {
 
+namespace {
+using PointBuffer = std::vector<std::array<double, 2>>;
+
+void appendToBuffer(PointBuffer &data, size_t &first, size_t &last, bool &empty,
+                    const Eigen::Vector2d &point)
+{
+    // look where to store this point
+    if (!empty) {
+        last = (last + 1) % data.size();
+        if (first == last) {
+            first = (first + 1) % data.size();
+        }
+    } else {
+        empty = false;
+    }
+    data[last] = {point.x(), point.y()};
+}
+
+size_t countInBuffer(const PointBuffer &data, size_t first, size_t last, bool empty)
+{
+    return empty ? 0 : (last + data.size() - first) % data.size() + 1;
+}
+
+void resizeBuffer(PointBuffer &data, size_t &first, size_t &last, bool &empty,
+                  size_t numberOfPoints, bool trimOlder)
+{
+    const size_t existing = countInBuffer(data, first, last, empty);
+    const size_t count = std::min(existing, numberOfPoints);
+    const size_t skip = trimOlder ? existing - count : 0;
+    PointBuffer replacement(numberOfPoints);
+    for (size_t i = 0; i < count; ++i) {
+        replacement[i] = data[(first + skip + i) % data.size()];
+    }
+    data = std::move(replacement);
+    first = 0;
+    last = count ? count - 1 : 0;
+    empty = count == 0;
+}
+} // namespace
+
 Plot2D::Scale::Scale(const std::string &name, size_t numberOfPoints)
     : ContinuousFitX(true), ContinuousFitY(false), ContinuousExpandY(true),
       ExpandYMin(std::numeric_limits<double>::max()),
@@ -359,22 +399,14 @@ const std::string &Plot2D::Signal::name() const
 
 void Plot2D::Signal::appendPoint(const Eigen::Vector2d &point)
 {
-    if (Paused || data.empty()) {
+    if (data.empty()) {
         return;
     }
-
-    // look where to store this point
-    if (!this->Empty) {
-        IndexLast = (IndexLast + 1) % data.size();
-
-        if (IndexFirst == IndexLast) {
-            IndexFirst = (IndexFirst + 1) % data.size();
-        }
+    if (Pending) {
+        appendToBuffer(Pending->data, Pending->first, Pending->last, Pending->empty, point);
     } else {
-        this->Empty = false;
+        appendToBuffer(data, IndexFirst, IndexLast, Empty, point);
     }
-
-    data[IndexLast] = {point.x(), point.y()};
 }
 
 Eigen::Vector2d Plot2D::Signal::pointAt(size_t index) const
@@ -400,7 +432,19 @@ void Plot2D::Signal::setPointAt(size_t index, const Eigen::Vector2d &point)
 
 void Plot2D::Signal::setPaused(bool pause)
 {
+    if (pause == this->Paused) {
+        return;
+    }
     this->Paused = pause;
+    if (pause) {
+        Pending = std::make_unique<PendingBuffer>(PendingBuffer{data, IndexFirst, IndexLast, Empty});
+    } else {
+        data = std::move(Pending->data);
+        IndexFirst = Pending->first;
+        IndexLast = Pending->last;
+        Empty = Pending->empty;
+        Pending.reset();
+    }
 }
 
 bool Plot2D::Signal::isPaused() const
@@ -477,10 +521,7 @@ size_t Plot2D::Signal::capacity() const
 
 size_t Plot2D::Signal::pointCount() const
 {
-    if (Empty) {
-        return 0;
-    }
-    return (IndexLast + data.size() - IndexFirst) % data.size() + 1;
+    return countInBuffer(data, IndexFirst, IndexLast, Empty);
 }
 
 void Plot2D::Signal::setSize(size_t numberOfPoints)
@@ -488,6 +529,11 @@ void Plot2D::Signal::setSize(size_t numberOfPoints)
     data.assign(numberOfPoints, {0.0, 0.0});
     IndexFirst = IndexLast = 0;
     Empty = true;
+    if (Pending) {
+        Pending->data.assign(numberOfPoints, {0.0, 0.0});
+        Pending->first = Pending->last = 0;
+        Pending->empty = true;
+    }
 }
 
 bool Plot2D::Signal::isVisible() const
@@ -505,16 +551,11 @@ void Plot2D::Signal::resize(size_t numberOfPoints, bool trimOlder)
     if (data.size() == numberOfPoints) {
         return;
     }
-    const size_t count = std::min(pointCount(), numberOfPoints);
-    const size_t skip = trimOlder ? pointCount() - count : 0;
-    std::vector<std::array<double, 2>> replacement(numberOfPoints);
-    for (size_t i = 0; i < count; ++i) {
-        replacement[i] = data[(IndexFirst + skip + i) % data.size()];
+    resizeBuffer(data, IndexFirst, IndexLast, Empty, numberOfPoints, trimOlder);
+    if (Pending) {
+        resizeBuffer(Pending->data, Pending->first, Pending->last, Pending->empty, numberOfPoints,
+                     trimOlder);
     }
-    data = std::move(replacement);
-    IndexFirst = 0;
-    IndexLast = count ? count - 1 : 0;
-    Empty = count == 0;
 }
 
 void Plot2D::Signal::setColor(const Eigen::Vector3d &colorInRange0To1)

@@ -84,7 +84,7 @@ private slots:
         QVERIFY(std::abs(0.5 * (scale->viewingRangeY().x() + scale->viewingRangeY().y()) - 4.5) < 1e-6);
         QVERIFY(std::abs(scale->viewingRangeX().x() - afterPan) < 1e-9);
 
-        // Samples are ignored while paused, so the view stays put.
+        // Samples collected while paused are not shown, so the view stays put.
         signal->appendPoint(Eigen::Vector2d(20.1, 0));
         otherSignal->appendPoint(Eigen::Vector2d(20.1, 100));
         QCOMPARE(signal->pointCount(), size_t(201));
@@ -134,7 +134,7 @@ private slots:
         QVERIFY(!scale->continuousFitY());
         QVERIFY((scale->viewingRangeY() - zoomedY).norm() < 1e-8);
 
-        // Pausing holds the view and ignores new samples; resuming keeps the data.
+        // Pausing holds the view and the displayed data; resuming shows what arrived meanwhile.
         const size_t countBeforePause = signal->pointCount();
         const Eigen::Vector2d lastPoint = signal->pointAt(countBeforePause - 1);
         QTest::keyClick(&plot, Qt::Key_Space);
@@ -205,6 +205,8 @@ private slots:
         for (int i = 0; i < 30; ++i) {
             zoomOut();
         }
+        QVERIFY(plot.isFollowingLive());
+        QVERIFY(!plot.isPaused());
         QVERIFY(std::abs(scale->viewingRangeX().x()) < 1e-6);
         QVERIFY(std::abs(scale->viewingRangeX().y() - 20.0) < 1e-6);
         QVERIFY(scale->viewingRangeY().y() - scale->viewingRangeY().x() <= 1.1 * 9.0 + 1e-6);
@@ -213,6 +215,12 @@ private slots:
         zoomOut();
         QCOMPARE(scale->viewingRangeX(), rangeX);
         QCOMPARE(scale->viewingRangeY(), rangeY);
+
+        // Zooming leaves the view live: the window keeps its width and follows new data.
+        signal->appendPoint(Eigen::Vector2d(20.1, 0));
+        QVERIFY(!plot.grabFramebuffer().isNull());
+        QVERIFY(std::abs(scale->viewingRangeX().y() - 20.1) < 1e-6);
+        QVERIFY(std::abs(scale->viewingRangeX().y() - scale->viewingRangeX().x() - 20.0) < 1e-6);
     }
 
     void largeCoordinates_data()
