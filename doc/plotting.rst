@@ -90,8 +90,8 @@ the plotted data.
    event->setColor(Eigen::Vector3d(0.5, 0.5, 0.5));
    signal->setVisible(false);
 
-Hidden signals are excluded from automatic data ranges. ``setFrozen(true)`` stops
-new samples; unfreezing clears the buffered data. Freeze can be applied to an
+Hidden signals are excluded from automatic data ranges. ``setPaused(true)`` stops
+new samples and keeps the buffered data; ``setPaused(false)`` resumes. Pausing can be applied to an
 individual signal, a scale, or the plot.
 
 ``setDisplayYRangeScale(scale)`` selects the scale whose Y limits appear as text.
@@ -108,18 +108,17 @@ Keyboard and mouse
 * **Mouse wheel** zooms both axes around the pointer.
 * **Middle drag** or **Shift-left drag** pans horizontally through history.
 * **Mouse wheel** zooms around the pointer.
-* **Right click** opens fitting, **Freeze view**, history, **Return to live**, and
+* **Right click** opens fitting, **Pause view**, history, **Return to live**, and
   **Reset view** controls.
 
 Time-series plots with history show the visible time span and LIVE/PAUSED state
 in the lower right corner.
 
-Zooming, panning, or holding the view stops following the live view but does not
-stop sample collection, so nothing is lost while paused. **Return to live**
-resumes following the newest data; a Y range chosen by zooming is kept.
-**Reset view** also restores the previous automatic Y fitting. ``setFrozen`` is
-separate and stops collection of the affected signals; unfreezing clears the
-buffers.
+Zooming, panning, or pausing the view stops following the live view and pauses
+the plot's signals, so the paused view does not scroll once the buffer is full;
+resuming leaves a gap in time. **Return to live** resumes following the newest
+data and collection; a Y range chosen by zooming is kept. **Reset view** also
+restores the previous automatic Y fitting.
 
 Rendering requirements
 ----------------------

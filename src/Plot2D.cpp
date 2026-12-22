@@ -225,17 +225,17 @@ void Plot2D::Scale::setContinuousExpandY(bool expand)
     this->ExpandYMax = std::numeric_limits<double>::lowest();
 }
 
-void Plot2D::Scale::setFrozen(bool freeze)
+void Plot2D::Scale::setPaused(bool pause)
 {
     for (auto &signal : Signals) {
-        signal.second->setFrozen(freeze);
+        signal.second->setPaused(pause);
     }
 }
 
-bool Plot2D::Scale::isFrozen() const
+bool Plot2D::Scale::isPaused() const
 {
     for (auto &signal : Signals) {
-        if (!signal.second->isFrozen()) {
+        if (!signal.second->isPaused()) {
             return false;
         }
     }
@@ -334,7 +334,7 @@ void Plot2D::Scale::autoFitVisibleY(double padding)
 }
 
 Plot2D::Signal::Signal(const std::string &name, size_t numberOfPoints)
-    : Name(name), Empty(true), Visible(true), Frozen(false), Color(1.0, 1.0, 1.0), LineWidth(1.0),
+    : Name(name), Empty(true), Visible(true), Paused(false), Color(1.0, 1.0, 1.0), LineWidth(1.0),
       data(numberOfPoints), IndexFirst(0), IndexLast(0)
 {
 }
@@ -359,7 +359,7 @@ const std::string &Plot2D::Signal::name() const
 
 void Plot2D::Signal::appendPoint(const Eigen::Vector2d &point)
 {
-    if (Frozen || data.empty()) {
+    if (Paused || data.empty()) {
         return;
     }
 
@@ -398,21 +398,14 @@ void Plot2D::Signal::setPointAt(size_t index, const Eigen::Vector2d &point)
     return;
 }
 
-void Plot2D::Signal::setFrozen(bool freeze)
+void Plot2D::Signal::setPaused(bool pause)
 {
-    if (freeze != this->Frozen) {
-        this->Frozen = freeze;
-        if (!freeze) {
-            this->IndexFirst = 0;
-            this->IndexLast = 0;
-            this->Empty = true;
-        }
-    }
+    this->Paused = pause;
 }
 
-bool Plot2D::Signal::isFrozen() const
+bool Plot2D::Signal::isPaused() const
 {
-    return this->Frozen;
+    return this->Paused;
 }
 
 void Plot2D::Signal::computeDataRangeXY(Eigen::Vector2d &min, Eigen::Vector2d &max) const
@@ -594,21 +587,21 @@ void Plot2D::fitY(double min, double max, double padding)
     }
 }
 
-void Plot2D::setFrozen(bool freeze)
+void Plot2D::setPaused(bool pause)
 {
     for (auto &scale : Scales) {
-        scale.second->setFrozen(freeze);
+        scale.second->setPaused(pause);
     }
 }
 
-bool Plot2D::isFrozen() const
+bool Plot2D::isPaused() const
 {
-    bool allFrozen = true;
+    bool allPaused = true;
     for (auto &scale : Scales) {
-        allFrozen = allFrozen && scale.second->isFrozen();
+        allPaused = allPaused && scale.second->isPaused();
     }
 
-    return allFrozen;
+    return allPaused;
 }
 
 void Plot2D::setContinuousFitX(bool fit)

@@ -98,7 +98,7 @@ private slots:
         signal->appendPoint(Eigen::Vector2d(1, 2));
         QCOMPARE(signal->pointCount(), size_t(0));
     }
-    void rangesFreezeAndVisibility()
+    void rangesPauseAndVisibility()
     {
         PlotModel plot;
         auto *scale = plot.addScale("scale");
@@ -109,11 +109,15 @@ private slots:
         signal->computeDataRangeY(low, high);
         QCOMPARE(low, -4.0);
         QCOMPARE(high, 8.0);
-        plot.setFrozen(true);
+        plot.setPaused(true);
         signal->appendPoint(Eigen::Vector2d(3, 100));
         QCOMPARE(signal->pointCount(), size_t(2));
-        QVERIFY(plot.isFrozen());
-        plot.setFrozen(false);
+        QVERIFY(plot.isPaused());
+        plot.setPaused(false);
+        QCOMPARE(signal->pointCount(), size_t(2));
+        signal->appendPoint(Eigen::Vector2d(3, 100));
+        QCOMPARE(signal->pointCount(), size_t(3));
+        signal->setSize(signal->capacity());
         QCOMPARE(signal->pointCount(), size_t(0));
         signal->setVisible(false);
         QVERIFY(!signal->isVisible());

@@ -62,7 +62,7 @@ protected:
 
 public slots:
     void showContextMenu(const QPoint &pos);
-    void freezeSlot(bool);
+    void pauseSlot(bool);
     void fitXSlot();
     void fitYSlot();
     void setContinuousFitXSlot(bool);

@@ -75,8 +75,8 @@ public:
           the index is invalid, i.e. greater than the buffer size. */
         void setPointAt(size_t index, const Eigen::Vector2d &point);
 
-        void setFrozen(bool freeze);
-        bool isFrozen() const;
+        void setPaused(bool pause);
+        bool isPaused() const;
 
         /*! Compute min and max over all points to recenter display.
             If the buffer contains no point, returns 0. */
@@ -123,8 +123,7 @@ public:
 
         bool Empty;
         bool Visible;
-        bool Frozen;
-
+        bool Paused;
         Eigen::Vector3d Color;
         double LineWidth;
 
@@ -187,8 +186,8 @@ public:
 
         void setColor(const Eigen::Vector3d &colorInRange0To1);
 
-        void setFrozen(bool freeze);
-        bool isFrozen() const;
+        void setPaused(bool pause);
+        bool isPaused() const;
 
         void continuousUpdate();
         /*! Set options to tell Continuous update how to recenter the
@@ -314,14 +313,13 @@ public:
     void fitY(double min, double max, double padding = 0.1);
     //@}
 
-    /*! setFrozen the circular buffers, i.e. AddPoint does nothing.  When
-      turned off (parameter is false), this is equivalent to starting
-      with an empty data set.  These methods work on all signals at
-      once. */
-    void setFrozen(bool freeze);
+    /*! While paused, new points are ignored and existing data is
+      kept; turning it off resumes collection.  These methods work on
+      all signals at once. */
+    void setPaused(bool pause);
 
-    /*! Check if all signals are frozen. */
-    bool isFrozen() const;
+    /*! Check if all signals are paused. */
+    bool isPaused() const;
 
     /*! Automatic recentering.  Propagate settings to all scales. */
     //@{

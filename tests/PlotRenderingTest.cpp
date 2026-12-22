@@ -68,7 +68,7 @@ private slots:
         QTest::mouseMove(&plot, QPoint(200, 100));
         QTest::mouseRelease(&plot, Qt::LeftButton, Qt::NoModifier, QPoint(200, 100));
         QVERIFY(!plot.isFollowingLive());
-        QVERIFY(!plot.isFrozen());
+        QVERIFY(plot.isPaused());
         QVERIFY(std::abs(scale->viewingRangeX().x() - 13.75) < 1e-6);
         QVERIFY(std::abs(scale->viewingRangeX().y() - 18.75) < 1e-6);
         const double beforePan = scale->viewingRangeX().x();
@@ -84,10 +84,11 @@ private slots:
         QVERIFY(std::abs(0.5 * (scale->viewingRangeY().x() + scale->viewingRangeY().y()) - 4.5) < 1e-6);
         QVERIFY(std::abs(scale->viewingRangeX().x() - afterPan) < 1e-9);
 
+        // Samples are ignored while paused, so the view stays put.
         signal->appendPoint(Eigen::Vector2d(20.1, 0));
         otherSignal->appendPoint(Eigen::Vector2d(20.1, 100));
         QCOMPARE(signal->pointCount(), size_t(201));
-        QCOMPARE(signal->pointAt(200).x(), 20.1);
+        QCOMPARE(signal->pointAt(200).x(), 20.0);
         QVERIFY(!plot.grabFramebuffer().isNull());
         QVERIFY(std::abs(scale->viewingRangeX().x() - afterPan) < 1e-9);
 
@@ -117,17 +118,14 @@ private slots:
         QVERIFY((scale->viewingRangeX() - xBeforeResize).norm() < 1e-8);
         QVERIFY((scale->viewingRangeY() - yBeforeResize).norm() < 1e-8);
 
-        // Historical views follow the oldest retained point if the buffer wraps past them.
+        const Eigen::Vector2d zoomedY = scale->viewingRangeY();
+        plot.returnToLiveSlot();
+        QVERIFY(plot.isFollowingLive());
+        QVERIFY(!plot.isPaused());
         for (int i = 201; i <= 400; ++i) {
             signal->appendPoint(Eigen::Vector2d(i * 0.1, i % 10));
             otherSignal->appendPoint(Eigen::Vector2d(i * 0.1, 100 + i % 10));
         }
-        QVERIFY(!plot.grabFramebuffer().isNull());
-        QVERIFY(scale->viewingRangeX().x() >= 20.0 - 1e-9);
-
-        const Eigen::Vector2d zoomedY = scale->viewingRangeY();
-        plot.returnToLiveSlot();
-        QVERIFY(plot.isFollowingLive());
         QVERIFY(!plot.grabFramebuffer().isNull());
         QVERIFY(std::abs(scale->viewingRangeX().y() - 40.0) < 1e-9);
         QVERIFY(std::abs(scale->viewingRangeX().x() - 35.0) < 1e-9);
@@ -136,18 +134,22 @@ private slots:
         QVERIFY(!scale->continuousFitY());
         QVERIFY((scale->viewingRangeY() - zoomedY).norm() < 1e-8);
 
-        // Freezing holds the view but keeps collecting data.
-        const size_t countBeforeFreeze = signal->pointCount();
+        // Pausing holds the view and ignores new samples; resuming keeps the data.
+        const size_t countBeforePause = signal->pointCount();
+        const Eigen::Vector2d lastPoint = signal->pointAt(countBeforePause - 1);
         QTest::keyClick(&plot, Qt::Key_Space);
         QVERIFY(!plot.isFollowingLive());
         signal->appendPoint(Eigen::Vector2d(40.1, 0));
         otherSignal->appendPoint(Eigen::Vector2d(40.1, 100));
         QVERIFY(!plot.grabFramebuffer().isNull());
         QVERIFY(std::abs(scale->viewingRangeX().y() - 40.0) < 1e-9);
-        QCOMPARE(signal->pointCount(), countBeforeFreeze);
+        QCOMPARE(signal->pointCount(), countBeforePause);
+        QCOMPARE(signal->pointAt(countBeforePause - 1), lastPoint);
         QTest::keyClick(&plot, Qt::Key_Space);
         QVERIFY(plot.isFollowingLive());
-        QCOMPARE(signal->pointCount(), countBeforeFreeze);
+        QCOMPARE(signal->pointCount(), countBeforePause);
+        signal->appendPoint(Eigen::Vector2d(40.1, 0));
+        otherSignal->appendPoint(Eigen::Vector2d(40.1, 100));
         QVERIFY(!plot.grabFramebuffer().isNull());
         QVERIFY(std::abs(scale->viewingRangeX().y() - 40.1) < 1e-9);
 

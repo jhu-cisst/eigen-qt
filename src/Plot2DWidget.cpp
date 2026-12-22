@@ -43,7 +43,7 @@ Plot2DWidget::Plot2DWidget(QWidget *parent) : OpenGLBaseWidget(parent), Plot2DOp
 {
     this->setFocusPolicy(Qt::StrongFocus);
     this->setToolTip(QString("Drag to move the view; wheel to zoom\n"
-                             "'space' to hold/resume the view, 'r' to reset Y range; right click for menu"));
+                             "'space' to pause/resume the view, 'r' to reset Y range; right click for menu"));
     // Context menu
     this->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, &QWidget::customContextMenuRequested, this, &Plot2DWidget::showContextMenu);
@@ -169,6 +169,8 @@ void Plot2DWidget::beginNavigation()
         }
         FollowingLive = false;
     }
+    // A paused view is a snapshot; new samples would scroll it once the buffer is full.
+    setPaused(true);
     for (auto &entry : Scales) {
         entry.second->setContinuousFitX(false);
         entry.second->setContinuousFitY(false);
@@ -356,7 +358,7 @@ void Plot2DWidget::keyPressEvent(QKeyEvent *event)
 {
     switch (event->key()) {
     case Qt::Key_Space:
-        this->freezeSlot(FollowingLive);
+        this->pauseSlot(FollowingLive);
         break;
     case Qt::Key_R:
         this->setContinuousExpandYResetSlot();
@@ -371,11 +373,11 @@ void Plot2DWidget::showContextMenu(const QPoint &pos)
     QPoint globalPos = this->mapToGlobal(pos);
     QMenu menu;
 
-    QAction *freeze = new QAction(tr("Freeze view"), &menu);
-    freeze->setCheckable(true);
-    freeze->setChecked(!FollowingLive);
-    menu.addAction(freeze);
-    connect(freeze, &QAction::toggled, this, &Plot2DWidget::freezeSlot);
+    QAction *pauseAction = new QAction(tr("Pause view"), &menu);
+    pauseAction->setCheckable(true);
+    pauseAction->setChecked(!FollowingLive);
+    menu.addAction(pauseAction);
+    connect(pauseAction, &QAction::toggled, this, &Plot2DWidget::pauseSlot);
 
     menu.addSeparator();
 
@@ -423,9 +425,9 @@ void Plot2DWidget::showContextMenu(const QPoint &pos)
     menu.exec(globalPos);
 }
 
-void Plot2DWidget::freezeSlot(bool checked)
+void Plot2DWidget::pauseSlot(bool checked)
 {
-    // Samples keep arriving while the view is held, so resuming loses nothing.
+    // Samples are not recorded while paused; resuming leaves a gap in time.
     if (checked) {
         beginNavigation();
     } else {
@@ -454,6 +456,7 @@ void Plot2DWidget::restoreLive(bool keepY)
         ManualY = false;
     }
     FollowingLive = true;
+    setPaused(false);
 }
 
 void Plot2DWidget::returnToLiveSlot()
