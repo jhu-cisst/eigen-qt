@@ -69,6 +69,11 @@ public:
       force/torque direction and amplitude).  Please note that the
       display mode Undefined will be silently ignored. */
     void setDisplayMode(const DisplayMode displayMode);
+    /*! Add a sample to the 2D plot history without refreshing any display.  Use it to sample
+      faster than setValue is called; setValue with the same time does not add a duplicate. */
+    void addPlotSample(const Eigen::Vector3d &force, const Eigen::Vector3d &torque,
+                       const double &time);
+
     Eigen::Vector3d force() const { return mForce; }
     Eigen::Vector3d torque() const { return mTorque; }
     double timestamp() const { return mTime; }

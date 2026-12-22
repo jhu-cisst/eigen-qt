@@ -120,6 +120,14 @@ void WrenchWidget::showContextMenu(const QPoint &pos)
     }
 }
 
+void WrenchWidget::addPlotSample(const Eigen::Vector3d &force, const Eigen::Vector3d &torque,
+                                 const double &time)
+{
+    if (mDisplayMode == Plot2D) {
+        Plot2DWidget->appendSample(time, force, torque);
+    }
+}
+
 void WrenchWidget::updateCurrentWidget()
 {
     // compute the value based on the internal values

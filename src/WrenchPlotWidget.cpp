@@ -22,10 +22,12 @@
 #include <EigenQt/detail/Constants.h>
 #include <cassert>
 #include <cmath>
+#include <limits>
 
 namespace EigenQt {
 
-WrenchPlotWidget::WrenchPlotWidget(QWidget *parent) : QWidget(parent), mScaleIndex(0)
+WrenchPlotWidget::WrenchPlotWidget(QWidget *parent)
+    : QWidget(parent), mLastTime(std::numeric_limits<double>::quiet_NaN()), mScaleIndex(0)
 {
     setupUi();
 }
@@ -89,6 +91,9 @@ void WrenchPlotWidget::setupUi()
 
     // plot area
     QFTPlot = new Plot2DWidget();
+    // One minute of history at 100 Hz, showing the latest ten seconds.
+    QFTPlot->setHistoryDuration(60.0, 100.0);
+    QFTPlot->setLiveWindowDuration(10.0);
     QFTPlot->setBackgroundColor(
         Eigen::Vector3d(baseColor.redF(), baseColor.greenF(), baseColor.blueF()));
     QFTPlot->resize(QFTPlot->sizeHint());
@@ -124,6 +129,18 @@ void WrenchPlotWidget::setValue(const double &time, const Eigen::Vector3d &force
     if (this->isHidden()) {
         return;
     }
+    appendSample(time, force, torque);
+    QFTPlot->setDisplayYRangeScale(mScales[mScaleIndex]);
+    QFTPlot->update();
+}
+
+void WrenchPlotWidget::appendSample(const double &time, const Eigen::Vector3d &force,
+                                    const Eigen::Vector3d &torque)
+{
+    if (this->isHidden() || time == mLastTime) {
+        return;
+    }
+    mLastTime = time;
 
     // plot both force and torque scales so switching scales preserves history
     const Eigen::Vector3d samples[2] = {force, torque};
@@ -134,9 +151,6 @@ void WrenchPlotWidget::setValue(const double &time, const Eigen::Vector3d &force
         mSignals[scale][3]->appendPoint(Eigen::Vector2d(time, samples[scale].norm()));
         mSignals[scale][4]->appendPoint(Eigen::Vector2d(time, 0.0));
     }
-
-    QFTPlot->setDisplayYRangeScale(mScales[mScaleIndex]);
-    QFTPlot->update();
 }
 
 void WrenchPlotWidget::slotScaleIndex(int newAxis)

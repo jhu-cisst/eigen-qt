@@ -36,9 +36,14 @@ public:
 
     void setValue(const double &time, const Eigen::Vector3d &force, const Eigen::Vector3d &torque);
 
+    /*! Add a sample to the history without repainting, for callers sampling faster than they
+      refresh the display.  Samples with the same time as the previous one are ignored. */
+    void appendSample(const double &time, const Eigen::Vector3d &force, const Eigen::Vector3d &torque);
+
 private:
     void setupUi();
 
+    double mLastTime;
     Plot2DWidget *QFTPlot;
     // signals 0, 1, 2 are for x, y, z.  3 is for norm and 4 for zero
     Plot2D::Signal *mSignals[2][5];
